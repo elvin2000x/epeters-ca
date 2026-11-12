@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text Bubbles: pop-up posts, chats and follow prompts for your videos</title>
+<meta name="description" content="Type the words, add your logo, press Generate. Get a short clip with a see-through background that drops onto any video.">
+<meta property="og:title" content="Text Bubbles">
+<meta property="og:description" content="Pop-up posts, chats and follow prompts for your videos. Made in your browser in under a minute.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.png">
+<style>
+:root{--ink:#14181d;--sub:#4d5863;--line:#dfe4e9;--bg:#ffffff;--tint:#f4f6f8;--accent:#2563eb}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+nav strong{font-size:18px}
+nav a{font-weight:600;text-decoration:none}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;padding:36px 0 56px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 16px;letter-spacing:-.02em}
+.lead{font-size:20px;color:var(--sub);margin:0 0 26px}
+.cta{display:inline-block;background:var(--accent);color:#fff;font-weight:700;font-size:18px;padding:15px 28px;border-radius:10px;text-decoration:none}
+.cta:hover{filter:brightness(1.08)}
+.cta:focus-visible,a:focus-visible{outline:3px solid #93b4f8;outline-offset:3px}
+.under{display:block;margin-top:12px;font-size:15px;color:var(--sub)}
+video{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#e9eef3;aspect-ratio:16/9}
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(24px,3.4vw,32px);margin:0 0 8px;letter-spacing:-.01em}
+.sec-lead{color:var(--sub);margin:0 0 28px;max-width:640px}
+.looks{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.looks h3{margin:12px 0 4px;font-size:18px}
+.looks p{margin:0;color:var(--sub);font-size:16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{background:var(--tint);border-radius:14px;padding:22px;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;margin-bottom:12px}
+.steps b{display:block;margin-bottom:4px}
+.steps span{color:var(--sub);font-size:16px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px 36px;margin:0;padding:0;list-style:none}
+.facts li{padding:12px 0 12px 30px;border-bottom:1px solid var(--line);position:relative}
+.facts li::before{content:"";position:absolute;left:4px;top:19px;width:12px;height:7px;border-left:3px solid var(--accent);border-bottom:3px solid var(--accent);transform:rotate(-45deg)}
+.end{text-align:center;background:var(--tint);border-radius:18px;padding:44px 20px;margin:0 0 56px}
+.end h2{margin-bottom:18px}
+footer{padding:24px 0 40px;color:var(--sub);font-size:15px;border-top:1px solid var(--line)}
+@media (max-width:800px){
+  .hero{grid-template-columns:1fr;padding:12px 0 40px;gap:24px}
+  .looks,.steps,.facts{grid-template-columns:1fr}
+  section{padding:40px 0}
+}
+@media (prefers-reduced-motion:reduce){video{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><strong>Text Bubbles</strong><a href="app/">Sign in</a></nav>
+
+  <div class="hero">
+    <div>
+      <h1>Put the point on screen while you say it.</h1>
+      <p class="lead">Text Bubbles makes the pop-ups you see in good videos: a post that types itself out, a text chat, a follow prompt. Type the words, press Generate, drop the clip onto your video.</p>
+      <a class="cta" href="app/">Open the builder</a>
+      <span class="under">Private beta. Sign-in needed. <a href="mailto:elvin@epeters.ca?subject=Text%20Bubbles%20access">Ask for access</a></span>
+    </div>
+    <video src="media/demo-post.mp4" autoplay muted loop playsinline aria-label="A dark post card pops in and its text types out word by word"></video>
+  </div>
+
+  <section>
+    <h2>Five looks, ready to fill in</h2>
+    <p class="sec-lead">Each one is the familiar shape people already know how to read, with no app logos or names on it. Your name, your picture, your colours.</p>
+    <div class="looks">
+      <div><video src="media/demo-chat.mp4" autoplay muted loop playsinline aria-label="Chat bubbles appear one at a time with typing dots"></video>
+        <h3>Chat bubbles</h3><p>A text conversation that plays one message at a time, typing dots included. Blue and grey, or green and white.</p></div>
+      <div><video src="media/demo-subscribe.mp4" autoplay muted loop playsinline aria-label="A pointer clicks a Subscribe button and then a bell"></video>
+        <h3>Follow and Subscribe prompts</h3><p>A pointer flies in, clicks the button, rings the bell. Shows people what to do without you asking twice.</p></div>
+      <div><video src="media/demo-phone.mp4" autoplay muted loop playsinline aria-label="A phone slides up showing a profile and a finger taps Follow"></video>
+        <h3>Phone pop-up</h3><p>A phone slides in showing your profile, and a tap lands on Follow. Plus the post card at the top of this page.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <p class="sec-lead">No timeline and no editing skills. It is a form.</p>
+    <ol class="steps">
+      <li><b>Pick a look</b><span>Post card, chat, follow prompt, subscribe prompt or phone.</span></li>
+      <li><b>Fill it in</b><span>Type the words. Your name, handle and logo are saved after the first time.</span></li>
+      <li><b>Generate</b><span>A short clip lands in your Downloads folder, ready to drop on your video.</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>The details</h2>
+    <p class="sec-lead">What you get in the builder today.</p>
+    <ul class="facts">
+      <li>Landscape, vertical and square sizes</li>
+      <li>See-through background (WebM), or green screen (MP4)</li>
+      <li>Nine positions on screen, any size</li>
+      <li>Dark and light versions of every look</li>
+      <li>A brand kit: name, handle, logo and colour, saved in your browser</li>
+      <li>Save a setup once and reopen it for the next video</li>
+      <li>A still PNG of any look, for thumbnails and slides</li>
+      <li>Your words and pictures stay on your computer. Nothing is uploaded.</li>
+    </ul>
+  </section>
+
+  <div class="end">
+    <h2>Make your first one now.</h2>
+    <a class="cta" href="app/">Open the builder</a>
+  </div>
+
+  <footer>Built by Elvin Peters. <a href="/">epeters.ca</a></footer>
+</div>
+</body>
+</html>

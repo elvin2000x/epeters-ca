@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Text Bubbles</title>
+<meta name="robots" content="noindex">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#f4f6f8;color:#14181d;
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+form{background:#fff;border:1px solid #dfe4e9;border-radius:16px;padding:28px;width:min(380px,100%)}
+h1{font-size:22px;margin:0 0 4px}
+p{color:#5d6873;margin:0 0 16px;font-size:14px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}
+input{display:block;width:100%;margin-top:4px;padding:11px;border:1px solid #c6ced6;border-radius:8px;font:inherit;box-sizing:border-box}
+button{width:100%;padding:12px;border:0;border-radius:8px;background:#2563eb;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button[disabled]{opacity:.6}
+input:focus-visible,button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+#err{color:#b42318;min-height:1.4em;margin:10px 0 0}
+a{color:#2563eb}
+</style>
+</head>
+<body>
+<form id="f" hidden autocomplete="on">
+  <h1>Text Bubbles</h1>
+  <p>Sign in to open the builder. <a href="../">What is this?</a></p>
+  <label>Username<input id="u" autocomplete="username" required></label>
+  <label>Password<input id="p" type="password" autocomplete="current-password" required></label>
+  <button id="b">Sign in</button>
+  <p id="err" role="alert"></p>
+</form>
+<p id="wait">Opening the builder…</p>
+<script>
+(() => {   // wrapped so no names leak into the builder, which is written into this same window
+// The builder itself is not in this public page. It is fetched from the server
+// only after the server has checked the password and issued a token.
+const API = location.hostname === 'localhost' ? 'http://localhost:8880/textbubbles' : 'https://api.elvinpeters.com/textbubbles';
+const KEY = 'textbubbles.session';
+const $ = id => document.getElementById(id);
+
+async function openApp() {
+  const tok = localStorage.getItem(KEY);
+  if (!tok) return false;
+  const r = await fetch(API + '/app', { headers: { Authorization: 'Bearer ' + tok } });
+  if (r.status === 401) { localStorage.removeItem(KEY); return false; }
+  if (!r.ok) throw new Error('server');
+  const html = await r.text();
+  document.open(); document.write(html); document.close();
+  return true;
+}
+function showForm(msg) { $('wait').hidden = true; $('f').hidden = false; $('err').textContent = msg || ''; $('u').focus(); }
+
+$('f').onsubmit = async e => {
+  e.preventDefault(); $('b').disabled = true; $('err').textContent = '';
+  try {
+    const r = await fetch(API + '/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user: $('u').value.trim(), pass: $('p').value }) });
+    if (r.status === 429) throw new Error('Too many tries. Wait 15 minutes and try again.');
+    if (!r.ok) throw new Error('That username or password is not right.');
+    localStorage.setItem(KEY, (await r.json()).token);
+    if (!(await openApp())) throw new Error('Signed in, but the builder did not load. Refresh the page.');
+  } catch (err) {
+    $('b').disabled = false;
+    $('err').textContent = err instanceof TypeError ? 'Could not reach the sign-in service. Check your connection and try again.' : err.message;
+  }
+};
+openApp().then(ok => { if (!ok) showForm(); })
+  .catch(() => showForm('Could not reach the server. Check your connection and try again.'));
+})();
+</script>
+</body>
+</html>
