@@ -8,7 +8,7 @@
 <style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#f4f6f8;color:#14181d;
   font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
-form{background:#fff;border:1px solid #dfe4e9;border-radius:16px;padding:28px;width:min(380px,100%)}
+form{background:#fff;border:1px solid #dfe4e9;border-radius:16px;padding:28px;width:min(380px,100%);box-sizing:border-box}
 h1{font-size:22px;margin:0 0 4px}
 p{color:#5d6873;margin:0 0 16px;font-size:14px}
 label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}
@@ -19,22 +19,25 @@ input:focus-visible,button:focus-visible{outline:2px solid #2563eb;outline-offse
 #err{color:#b42318;min-height:1.4em;margin:10px 0 0}
 a{color:#2563eb}
 </style>
+<link rel="canonical" href="https://epeters.ca/textbubbles/app/">
 </head>
 <body>
 <form id="f" hidden autocomplete="on">
   <h1>Text Bubbles</h1>
-  <p>Sign in to open the builder. <a href="../">What is this?</a></p>
-  <label>Username<input id="u" autocomplete="username" required></label>
+  <p>Sign in to start making clips. Not bought yet? <a href="../">Buy Text Bubbles</a></p>
+  <label>Email<input id="u" autocomplete="username" required></label>
   <label>Password<input id="p" type="password" autocomplete="current-password" required></label>
   <button id="b">Sign in</button>
   <p id="err" role="alert"></p>
+  <p id="manage" hidden>Subscribed? <a id="portal" href="#">Manage or cancel your subscription</a></p>
+  <p>Forgot the password? Tap to email <a href="mailto:elvin@epeters.ca?subject=Text%20Bubbles%20password">elvin@epeters.ca</a> from the email you paid with.</p>
 </form>
 <p id="wait">Opening the builder…</p>
 <script>
 (() => {   // wrapped so no names leak into the builder, which is written into this same window
 // The builder itself is not in this public page. It is fetched from the server
 // only after the server has checked the password and issued a token.
-const API = location.hostname === 'localhost' ? 'http://localhost:8880/textbubbles' : 'https://api.elvinpeters.com/textbubbles';
+const API = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? 'http://localhost:8880/textbubbles' : 'https://api.elvinpeters.com/textbubbles';
 const KEY = 'textbubbles.session';
 const $ = id => document.getElementById(id);
 
@@ -56,7 +59,7 @@ $('f').onsubmit = async e => {
     const r = await fetch(API + '/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ user: $('u').value.trim(), pass: $('p').value }) });
     if (r.status === 429) throw new Error('Too many tries. Wait 15 minutes and try again.');
-    if (!r.ok) throw new Error('That username or password is not right.');
+    if (!r.ok) throw new Error('That email or password is not right.');
     localStorage.setItem(KEY, (await r.json()).token);
     if (!(await openApp())) throw new Error('Signed in, but the builder did not load. Refresh the page.');
   } catch (err) {
@@ -64,9 +67,13 @@ $('f').onsubmit = async e => {
     $('err').textContent = err instanceof TypeError ? 'Could not reach the sign-in service. Check your connection and try again.' : err.message;
   }
 };
+fetch(API + '/price').then(r => r.ok ? r.json() : null).then(p => {
+  if (p && p.portal_url) { $('portal').href = p.portal_url; $('manage').hidden = false; }
+}).catch(() => {});
 openApp().then(ok => { if (!ok) showForm(); })
   .catch(() => showForm('Could not reach the server. Check your connection and try again.'));
 })();
 </script>
+<!-- ep:ca-foot --><style>.rhfoot{background:#0a1524;border-top:1px solid #2b405c;color:#b7c6d9;font:400 14px/1.6 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;padding:18px 16px;text-align:center;clear:both}.rhfoot a{color:#e0bd6b;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:12px 4px}.rhfoot .rhsep{padding:0 6px;color:#8ba2bd}@media (max-width:480px){.rhfoot{display:flex;flex-direction:column;align-items:center;gap:2px}.rhfoot .rhsep{display:none}.rhfoot>span:first-child{padding-bottom:4px}}</style><footer class="rhfoot"><a href="https://elvinpeters.com/?utm_source=epeters.ca&amp;utm_medium=footer&amp;utm_campaign=textbubbles">Elvin's book: The Artificial Advantage</a><span class="rhsep">&middot;</span><a href="https://elvinpeters.com/newsletter/?utm_source=epeters.ca&amp;utm_medium=footer&amp;utm_campaign=textbubbles">Get the monthly letter</a></footer><!-- /ep:ca-foot -->
 </body>
 </html>

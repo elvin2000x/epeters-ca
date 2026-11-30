@@ -25,6 +25,8 @@ h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 16px;letter-spacin
 .cta:hover{filter:brightness(1.08)}
 .cta:focus-visible,a:focus-visible{outline:3px solid #93b4f8;outline-offset:3px}
 .under{display:block;margin-top:12px;font-size:15px;color:var(--sub)}
+.cta[aria-busy=true]{opacity:.7;pointer-events:none}
+#buyerr{color:#b42318;font-size:15px;margin-top:10px;display:none}
 video{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#e9eef3;aspect-ratio:16/9}
 section{padding:56px 0;border-top:1px solid var(--line)}
 h2{font-size:clamp(24px,3.4vw,32px);margin:0 0 8px;letter-spacing:-.01em}
@@ -50,6 +52,7 @@ footer{padding:24px 0 40px;color:var(--sub);font-size:15px;border-top:1px solid 
 }
 @media (prefers-reduced-motion:reduce){video{display:none}}
 </style>
+<link rel="canonical" href="https://epeters.ca/textbubbles/">
 </head>
 <body>
 <div class="wrap">
@@ -59,8 +62,8 @@ footer{padding:24px 0 40px;color:var(--sub);font-size:15px;border-top:1px solid 
     <div>
       <h1>Put the point on screen while you say it.</h1>
       <p class="lead">Text Bubbles makes the pop-ups you see in good videos: a post that types itself out, a text chat, a follow prompt. Type the words, press Generate, drop the clip onto your video.</p>
-      <a class="cta" href="app/">Open the builder</a>
-      <span class="under">Private beta. Sign-in needed. <a href="mailto:elvin@epeters.ca?subject=Text%20Bubbles%20access">Ask for access</a></span>
+      <a class="cta buy" href="app/">Buy Text Bubbles</a>
+      <span class="under"><span class="price-line">Make as many clips as you like.</span><br>Already bought? <a href="app/">Sign in</a></span>
     </div>
     <video src="media/demo-post.mp4" autoplay muted loop playsinline aria-label="A dark post card pops in and its text types out word by word"></video>
   </div>
@@ -105,10 +108,58 @@ footer{padding:24px 0 40px;color:var(--sub);font-size:15px;border-top:1px solid 
 
   <div class="end">
     <h2>Make your first one now.</h2>
-    <a class="cta" href="app/">Open the builder</a>
+    <a class="cta buy" data-label="Buy and make your first clip" href="app/">Buy and make your first clip</a>
+    <span class="under payline">Pay on Stripe's secure page. Your card goes to Stripe, not this site.</span>
+    <span class="under manage" hidden>Already subscribed? <a class="portal" href="#">Manage or cancel</a></span>
   </div>
 
   <footer>Built by Elvin Peters. <a href="/">epeters.ca</a></footer>
 </div>
+<p id="buyerr" class="wrap" role="alert"></p>
+<script>
+(() => {
+// The Buy buttons ask the server for a Stripe Checkout page and go there. Stripe takes the card;
+// this page never sees it. The price shown comes from the server, so it is never typed in here.
+const API = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
+  ? 'http://localhost:8880/textbubbles' : 'https://api.elvinpeters.com/textbubbles';
+const buys = [...document.querySelectorAll('.cta.buy')];
+const err = document.getElementById('buyerr');
+const money = p => new Intl.NumberFormat('en-CA', { style: 'currency', currency: p.currency.toUpperCase() }).format(p.amount / 100)
+  + ' ' + p.currency.toUpperCase() + (p.billing === 'month' ? ' a month' : p.billing === 'year' ? ' a year' : '');
+let ready = false;
+const signInOnly = () => {   // payments switched off: the buttons go back to plain sign-in
+  buys.forEach(b => b.textContent = 'Open the builder');
+  const line = document.querySelector('.price-line');
+  if (line) line.textContent = 'Sign-in needed.';
+  document.querySelectorAll('.payline').forEach(x => x.hidden = true);
+};
+fetch(API + '/price').then(r => r.ok ? r.json() : null).then(p => {
+  if (!p || !p.ready || !p.amount) return signInOnly();
+  ready = true;
+  buys.forEach(b => b.textContent = (b.dataset.label || 'Buy Text Bubbles') + ', ' + money(p));
+  const line = document.querySelector('.price-line');
+  if (line) line.textContent = p.billing === 'year' ? 'Renews once a year. Cancel any time. Make as many clips as you like.'
+    : p.billing === 'month' ? 'Renews monthly. Cancel any time. Make as many clips as you like.'
+    : 'Pay once. Make as many clips as you like.';
+  if (p.portal_url) document.querySelectorAll('.manage').forEach(m => {
+    m.hidden = false; m.querySelector('.portal').href = p.portal_url; });
+}).catch(() => {});
+buys.forEach(b => b.addEventListener('click', async e => {
+  if (!ready) return;          // follow the plain sign-in link
+  e.preventDefault(); err.style.display = 'none'; buys.forEach(x => x.setAttribute('aria-busy', 'true'));
+  try {
+    const r = await fetch(API + '/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.url) throw new Error(r.status === 429 ? 'Too many tries from this connection. Wait 15 minutes.' : (d.error || 'The payment page could not be opened. Try again in a minute.'));
+    location.href = d.url;
+  } catch (x) {
+    buys.forEach(y => y.removeAttribute('aria-busy'));
+    err.textContent = x instanceof TypeError ? 'Could not reach the payment service. Check your connection and try again.' : x.message;
+    err.style.display = 'block';
+  }
+}));
+})();
+</script>
+<!-- ep:ca-foot --><style>.rhfoot{background:#0a1524;border-top:1px solid #2b405c;color:#b7c6d9;font:400 14px/1.6 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;padding:18px 16px;text-align:center;clear:both}.rhfoot a{color:#e0bd6b;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:12px 4px}.rhfoot .rhsep{padding:0 6px;color:#8ba2bd}@media (max-width:480px){.rhfoot{display:flex;flex-direction:column;align-items:center;gap:2px}.rhfoot .rhsep{display:none}.rhfoot>span:first-child{padding-bottom:4px}}</style><footer class="rhfoot"><a href="https://elvinpeters.com/?utm_source=epeters.ca&amp;utm_medium=footer&amp;utm_campaign=textbubbles">Elvin's book: The Artificial Advantage</a><span class="rhsep">&middot;</span><a href="https://elvinpeters.com/newsletter/?utm_source=epeters.ca&amp;utm_medium=footer&amp;utm_campaign=textbubbles">Get the monthly letter</a></footer><!-- /ep:ca-foot -->
 </body>
 </html>
