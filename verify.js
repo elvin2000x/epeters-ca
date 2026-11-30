@@ -23,9 +23,9 @@ const isStub = f => f.endsWith('.html') && fs.readFileSync(path.join(DIR, f), 'u
 const STUBS = ALL.filter(isStub);
 const PAGES = ALL.filter(f => f.endsWith('.html') && !CH.NAVC.noChrome.some(p => f.startsWith(p)) && !STUBS.includes(f));
 const urlOf = r => `https://epeters.ca/${r.replace(/(^|\/)index\.html$/, '$1')}`;
-// Decision 2026-09-25: the Anatomy Sandbox is shared by link and stays noindex.
-// 404.html is the not-found page GitHub Pages serves at any missing address (#367).
-const NOINDEX_OK = new Set(['projects/anatomy-sandbox/index.html', '404.html']);
+// The Anatomy Sandbox app page stays noindex (decision 2026-09-25); its landing page one folder up is indexed
+// (Elvin 2026-11-30, Mission Control 756). 404.html is the not-found page GitHub Pages serves (#367).
+const NOINDEX_OK = new Set(['projects/anatomy-sandbox/app/index.html', '404.html']);
 const exists = p => {
   const f = path.join(DIR, decodeURI(p.split(/[?#]/)[0]));
   return fs.existsSync(f) && (fs.statSync(f).isFile() || fs.existsSync(path.join(f, 'index.html')));
