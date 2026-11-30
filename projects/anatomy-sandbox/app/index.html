@@ -227,13 +227,13 @@ input[type="range"] { accent-color: var(--accent); width: 100%; margin: 0; }
 .quiz-set .quiz-row { justify-content: flex-start; }
 body.quizzing .search, body.quizzing .modes, body.quizzing .sexes, body.quizzing #exToggle, body.quizzing .card, body.quizzing .start, body.quizzing .tour { display: none !important; }
 @media print { body.quizzing > *:not(.quiz-hud) { display: none !important; } body.quizzing .quiz-hud { position: static; box-shadow: none; border: 0; width: auto; } body.quizzing .quiz-hud button { display: none; } }
-@media (max-width: 760px) { .start, .quiz-hud { top: auto; bottom: calc(76px + var(--bottom, 0px)); } .quiz-hud { left: 16px; right: 16px; width: auto; padding: 8px 12px; } .quiz-ask { font-size: 17px; margin-top: 2px; } .quiz-sub { margin-bottom: 4px; } }  /* phone: the header is two rows deep, so these sit above the dock */
 .start { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); top: calc(84px + var(--top, 0px)); max-width: calc(100% - 32px); box-sizing: border-box; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .start[hidden] { display: none; }
 .start .eyebrow { margin: 0; }
 .start-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .start button { border: 1px solid var(--line); background: var(--raised); border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 500; }
 .start button.go { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+@media (max-width: 760px) { .start, .quiz-hud { top: auto; bottom: calc(76px + var(--bottom, 0px)); } .quiz-hud { left: 16px; right: 16px; width: auto; padding: 8px 12px; } .quiz-ask { font-size: 17px; margin-top: 2px; } .quiz-sub { margin-bottom: 4px; } }  /* phone: after the base rules, or their top wins and the card stretches */
 .tour { left: 16px; bottom: calc(84px + var(--bottom)); width: 286px; box-sizing: border-box; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
 body.touring .panel { bottom: calc(96px + var(--tour-h, 150px) + var(--bottom)); }
 .tour-head { display: flex; align-items: center; gap: 8px; }
