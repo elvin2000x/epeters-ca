@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cat pics · Elvin Peters</title>
+<meta name="description" content="Drop in a photo and get a version a cat can make out: bolder edges, simpler colour, lifted shadows. Then compare it with a rough cat's-eye view.">
+<link rel="canonical" href="https://epeters.ca/catpics/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cat pics · Elvin Peters">
+<meta property="og:description" content="Drop in a photo and get a version a cat can make out: bolder edges, simpler colour, lifted shadows. Then compare it with a rough cat's-eye view.">
+<meta property="og:image" content="https://epeters.ca/img/og.jpg">
+<meta property="og:url" content="https://epeters.ca/catpics/">
+<meta name="theme-color" content="#e6ebf1">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CLZ7N26J1Q"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-CLZ7N26J1Q');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/home.css">
+<link rel="stylesheet" href="/catpics/app.css">
+</head>
+<body>
+<!-- ep:ca-bar --><style>.rhbar{background:#0a1524;border-bottom:1px solid #2b405c;font:500 14px/1.4 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;position:relative;z-index:50}.rhbar .rhin{max-width:1120px;margin:0 auto;padding:0 16px;min-height:52px;display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap}.rhbar a{color:#b7c6d9;text-decoration:none;padding:13px 2px;display:inline-block}.rhbar a:hover{color:#e0bd6b}.rhbar .rhbrand{color:#e0bd6b;font-family:'EB Garamond',Georgia,serif;font-size:18px;margin-right:auto}.rhbar .rhlk{display:flex;gap:16px;flex-wrap:wrap}.rhbar a:focus-visible,.rhfoot a:focus-visible{outline:2px solid #e0bd6b;outline-offset:2px}@media (max-width:480px){.rhbar .rhin{flex-wrap:nowrap;gap:10px}.rhbar .rhbrand{font-size:16px;flex:none}.rhbar .rhlk{flex-wrap:nowrap;gap:12px;font-size:13px;overflow-x:auto;scrollbar-width:none;min-width:0}.rhbar .rhlk::-webkit-scrollbar{display:none}.rhbar .rhlk a{white-space:nowrap}}</style><nav class="rhbar" aria-label="Elvin Peters"><div class="rhin"><a class="rhbrand" href="/">Elvin Peters</a><span class="rhlk"><a href="/playground/">Playground</a></span></div></nav><!-- /ep:ca-bar -->
+<main class="shelf catpics">
+  <p class="eyebrow">On this phone. Nothing is uploaded.</p>
+  <h1>Cat pics</h1>
+  <p class="lede">Drop in a photo of a person. The page rebuilds the colour, the contrast and the edges around what a cat can actually use, then lets you check the result through a rough model of cat vision.</p>
+  <p class="status" id="status" role="status"></p>
+
+  <div id="empty">
+    <label class="drop" for="file">
+      <input id="file" type="file" accept="image/*">
+      <span class="drop-title">Choose a photo</span>
+      <span class="drop-hint">Camera or library. You can also drop a picture anywhere on this page.</span>
+    </label>
+    <p class="actions"><button type="button" class="btn" id="sample">Try a sample photo</button></p>
+  </div>
+
+  <div id="work" hidden>
+    <div class="frame" id="frame" style="--wipe:50%" role="group" aria-label="Original and cat-friendly comparison">
+      <div class="pane before">
+        <canvas id="before"></canvas>
+      </div>
+      <div class="pane after" id="afterPane">
+        <canvas id="after"></canvas>
+      </div>
+      <div class="handle" id="handle" aria-hidden="true"><i></i><b></b></div>
+      <span class="tag left" id="tagL">Original</span>
+      <span class="tag right" id="tagR">Cat-friendly</span>
+    </div>
+    <p class="caption" id="caption">Left is your photo. Right is the picture to show a cat. Drag the handle.</p>
+    <label class="slider" id="wipeLabel" for="wipe"><span>Comparison <b id="wipeVal">50</b></span>
+      <input id="wipe" type="range" min="0" max="100" value="50" aria-valuemin="0" aria-valuemax="100">
+    </label>
+
+    <div class="toolbar">
+      <div class="modes" role="group" aria-label="Layout">
+        <button type="button" class="btn on" id="modeWipe" aria-pressed="true">Slider</button>
+        <button type="button" class="btn" id="modeSide" aria-pressed="false">Side by side</button>
+      </div>
+      <button type="button" class="btn" id="cat" aria-pressed="false">See it as a cat</button>
+      <button type="button" class="btn primary" id="save" disabled>Download</button>
+      <button type="button" class="btn" id="change">Change photo</button>
+    </div>
+    <label class="slider" for="strength"><span>Strength <b id="strengthVal">100</b></span>
+      <input id="strength" type="range" min="0" max="100" value="100">
+    </label>
+
+    <details class="tune">
+      <summary>Tune each step</summary>
+      <p class="hint">Strength scales every step except the cat-view blur. Download always saves the cat-friendly picture, not the cat view. The cat view is for you, so you can check the work.</p>
+      <div class="tune-grid">
+        <label class="slider" for="colour"><span>Colour shift <b id="colourVal">72</b></span>
+          <input id="colour" type="range" min="0" max="100" value="72">
+        </label>
+        <label class="slider" for="simplify"><span>Simplify texture <b id="simplifyVal">68</b></span>
+          <input id="simplify" type="range" min="0" max="100" value="68">
+        </label>
+        <label class="slider" for="contrast"><span>Big-shape contrast <b id="contrastVal">56</b></span>
+          <input id="contrast" type="range" min="0" max="100" value="56">
+        </label>
+        <label class="slider" for="outline"><span>Outlines <b id="outlineVal">74</b></span>
+          <input id="outline" type="range" min="0" max="100" value="74">
+        </label>
+        <label class="slider" for="lift"><span>Shadow lift <b id="liftVal">46</b></span>
+          <input id="lift" type="range" min="0" max="100" value="46">
+        </label>
+        <label class="slider" for="warm"><span>Blue and yellow <b id="warmVal">62</b></span>
+          <input id="warm" type="range" min="0" max="100" value="62">
+        </label>
+        <label class="slider" for="catblur"><span>Cat-view blur <b id="catblurVal">40</b></span>
+          <input id="catblur" type="range" min="0" max="100" value="40">
+        </label>
+      </div>
+      <p class="actions"><button type="button" class="btn" id="reset">Reset sliders</button></p>
+    </details>
+  </div>
+
+  <section class="explain" aria-labelledby="how">
+    <h2 id="how">How a cat sees</h2>
+    <p>Cats have two cone types, not three. One peaks in the blue, around 450 nm. The other peaks in the yellow-green, around 555 nm. There is no separate red cone, so red and green fall toward the same muddy yellow. A red toy on green grass can vanish. That is the same kind of loss as human red-green colour blindness, which is why the colour math below is a deuteranopia model.</p>
+    <p>Detail is coarse. Acuity is usually put around 20/100 to 20/200, so pores, fabric weave and small print drop out. What remains is large shapes, strong edges and contrast. A cat's eye is also set for distance. Closer than about 25 to 30 cm, focus goes soft, and a phone is usually held inside that distance.</p>
+    <p>Dim light is the other way around. Most of the retina is rods, and a mirror-like layer behind it, the tapetum, sends light back through them for a second pass. Cats also notice movement much more readily than a still photo can show. This page cannot add motion. It makes the still shapes louder instead.</p>
+    <p>One channel is missing from every camera photo. Cat lenses pass a large share of ultraviolet (about 59% of UVA, in the measurements of <a href="https://doi.org/10.1098/rspb.2013.2995">Douglas and Jeffery, 2014</a>). A phone picture has none of that, and this page cannot invent it.</p>
+
+    <h2>What the filter does</h2>
+    <p>It does not paint a cat's-eye view. It repaints your photo so the things a cat can use carry the picture, and the things a cat cannot use carry less of it.</p>
+    <ol>
+      <li><b>Colour.</b> A deuteranopia simulation finds the red-green difference that would disappear. That difference is moved onto blue and yellow, the axis a cat's two cones can tell apart. Reds lean gold. Greens lean teal. The simulation is the published Machado, Oliveira and Fernandes 2009 matrix at full strength (<a href="https://doi.org/10.1109/TVCG.2009.113">their table</a>). Moving the lost contrast instead of throwing it away is daltonization.</li>
+      <li><b>Texture.</b> Fine grain is dropped, including busy pattern, so the picture is made of larger colour areas. Edges of a face, clothes and the room stay.</li>
+      <li><b>Edges and contrast.</b> Broad light and dark are pushed apart, and a thick dark line is drawn on the strong boundaries so they still read after a cat's blur.</li>
+      <li><b>Shadows.</b> Dark areas are lifted. A crushed black hides the shape, and a cat's eye does not crush it the way a phone exposure does.</li>
+      <li><b>Blue and yellow.</b> Those are turned up. Leftover red-green colour is turned down, because that is the channel a cat uses least.</li>
+    </ol>
+
+    <h2>See it as a cat</h2>
+    <p>The toggle runs the same rough model on both pictures: deuteranopia colour, some of the colour pulled toward grey, a blur in the 20/100 to 20/200 range, and a softer edge of the frame. Near focus is part of that blur, because the photo is assumed to be about as close as a phone. If the cat-friendly side stays clearer under that view, the filter did its job.</p>
+    <p class="note">It is a model, not a window into one particular cat. Cone peaks, acuity and the ultraviolet figure above are the published ballpark. The sliders are there because a model this simple should be adjustable, and because the picture still has to look like the person.</p>
+    <p class="note">Sample photo from Unsplash, so you can try the filter before using one of your own. Your photo never leaves the browser.</p>
+  </section>
+</main>
+<!-- ep:ca-foot --><style>.rhfoot{background:#0a1524;border-top:1px solid #2b405c;color:#b7c6d9;font:400 14px/1.6 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;padding:18px 16px;text-align:center;clear:both}.rhfoot a{color:#e0bd6b;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:12px 4px}.rhfoot .rhsep{padding:0 6px;color:#8ba2bd}@media (max-width:480px){.rhfoot{display:flex;flex-direction:column;align-items:center;gap:2px}.rhfoot .rhsep{display:none}.rhfoot>span:first-child{padding-bottom:4px}}</style><footer class="rhfoot"><a href="https://elvinpeters.com/?utm_source=epeters.ca&amp;utm_medium=footer&amp;utm_campaign=catpics">Elvin's book: The Artificial Advantage</a><span class="rhsep">&middot;</span><a href="https://elvinpeters.com/newsletter/?utm_source=epeters.ca&amp;utm_medium=footer&amp;utm_campaign=catpics">Get the monthly letter</a></footer><!-- /ep:ca-foot -->
+<script src="/catpics/app.js"></script>
+</body>
+</html>

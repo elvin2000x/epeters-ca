@@ -68,6 +68,13 @@ window.APPS_REGISTRY = {
       tags: ['Scan analytics', 'Self-hosted']
     },
     {
+      slug: 'catpics', name: 'Cat pics', cat: 'tools', status: 'live',
+      href: '/catpics/',
+      blurb: 'Drop in a photo and the page shifts red and green onto blue and yellow, simplifies fine texture, and thickens edges so a cat can make the picture out. A cat-view toggle compares before and after through the same rough model. Nothing is uploaded.',
+      stat: 'On your phone',
+      tags: ['No upload', 'WebGL']
+    },
+    {
       slug: 'teleprompter', name: 'Teleprompter', cat: 'tools', status: 'private',
       blurb: 'Cross-device teleprompter with speed and size controls. Built in an afternoon because the App Store versions all wanted a subscription.',
       stat: 'Built in a day',

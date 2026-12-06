@@ -176,6 +176,17 @@
     "result": ""
   },
   {
+    "name": "Cat pics",
+    "paragraph": "Drop in a photo. Colour, texture and edges are rebuilt so a cat can make the picture out. A second view shows the original and the result the way a cat roughly would.",
+    "try": "/catpics/",
+    "price": "",
+    "buy": "",
+    "problem": "",
+    "thinking": "",
+    "prompt": "",
+    "result": ""
+  },
+  {
     "name": "Anatomy Sandbox",
     "paragraph": "Turn it, pose it, make it walk. Tap any muscle to see the exercises that work it.",
     "try": "/projects/anatomy-sandbox/",
