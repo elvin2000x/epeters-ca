@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="anatomy-data" content="https://api.elvinpeters.com/anatomy-sandbox/"><meta name="anatomy-campus" content="https://api.elvinpeters.com/anatomy-campus/"><meta name="robots" content="noindex"><meta name="description" content="A 3D human from the Z-Anatomy atlas: skin, fat, fascia, muscles and bones you can peel back, pose, walk and put through exercise reps."><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui,sans-serif;background:#fafaf9}img{max-width:100%}[hidden]{display:none!important}</style><meta name="anatomy-data-v" content="data/exercises.bin=0b6238d5c4 data/info.bin=e750e6ab2c data/parts.json=eae380addd data/rig.json=402a5fb90c models/attachments.bin=780370bccd models/attachments.skin=fa7700f6b8 models/bones.bin=53ff782a45 models/fascia.bin=24a1c38ffc models/fascia.skin=82e45a3dbb models/fat.bin=15f0f96256 models/fat.fat=290fe316bb models/fat.fem=54152884da models/fat.skin=0b124b2916 models/joints.bin=c995017a20 models/joints.skin=54f4c3b3af models/lymph.bin=67b1441db4 models/lymph.skin=4b8e221304 models/muscles.bin=c76ce26b8d models/muscles.skin=9e8b31e6b1 models/nerves.bin=b438bf9c95 models/nerves.skin=73f903d271 models/organs.bin=5b3568896a models/organs.skin=347e62f49f models/skin.bin=7a64c5772e models/skin.fat=cc11a744c2 models/skin.fem=68de551914 models/skin.skin=d93f5dc39b models/vessels.bin=d77076a157 models/vessels.skin=8e33263589"></head><body><title>Anatomy Sandbox</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="anatomy-data" content="https://api.elvinpeters.com/anatomy-sandbox/"><meta name="anatomy-campus" content="https://api.elvinpeters.com/anatomy-campus/"><meta name="robots" content="noindex"><meta name="description" content="A 3D human from the Z-Anatomy atlas: skin, fat, fascia, muscles and bones you can peel back, pose, walk and put through exercise reps."><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui,sans-serif;background:#fafaf9}img{max-width:100%}[hidden]{display:none!important}</style><meta name="anatomy-data-v" content="data/exercises.bin=c65ac7ad09 data/info.bin=e750e6ab2c data/parts.json=eae380addd data/rig.json=402a5fb90c models/attachments.bin=780370bccd models/attachments.skin=fa7700f6b8 models/bones.bin=53ff782a45 models/fascia.bin=24a1c38ffc models/fascia.skin=82e45a3dbb models/fat.bin=15f0f96256 models/fat.fat=290fe316bb models/fat.fem=54152884da models/fat.skin=0b124b2916 models/joints.bin=c995017a20 models/joints.skin=54f4c3b3af models/lymph.bin=67b1441db4 models/lymph.skin=4b8e221304 models/muscles.bin=c76ce26b8d models/muscles.skin=9e8b31e6b1 models/nerves.bin=b438bf9c95 models/nerves.skin=73f903d271 models/organs.bin=5b3568896a models/organs.skin=347e62f49f models/skin.bin=7a64c5772e models/skin.fat=cc11a744c2 models/skin.fem=68de551914 models/skin.skin=d93f5dc39b models/vessels.bin=d77076a157 models/vessels.skin=8e33263589"></head><body><title>Anatomy Sandbox</title>
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <style>
 :root {
@@ -51,6 +51,7 @@ button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+#stage:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }  /* keyboard focus on the 3D view must show (accessibility sheet, 2026-12-04) */
 
 .eyebrow, h2 { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .data { font-family: var(--font-data); font-variant-numeric: tabular-nums; font-size: 12px; }
@@ -220,6 +221,8 @@ input[type="range"] { accent-color: var(--accent); width: 100%; margin: 0; }
 .quiz-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 6px; }
 .quiz-hud button, #quizList button { border: 1px solid var(--line); background: var(--raised); border-radius: 8px; padding: 7px 13px; font-size: 13px; font-weight: 500; }
 .quiz-hud button.go { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.quiz-hud button[disabled] { opacity: 0.45; text-decoration: line-through; cursor: default; }
+.quiz-key { display: inline-block; min-width: 16px; margin-right: 2px; font-family: var(--font-data); font-size: 11px; color: var(--muted); }
 .quiz-intro { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
 .quiz-group { margin: 14px 0 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .quiz-set { padding: 8px 0; border-top: 1px solid var(--line); }
@@ -1296,7 +1299,7 @@ function pickRender(clientX, clientY, r) {  // draws the pick ids of the (2r+1)-
   if (pickRT.width !== s) { pickRT.setSize(s, s); pickPx = new Uint8Array(s * s * 4); }
   const saved = loaded.map((L) => [L, L.mesh.material, L.mesh.visible]);
   for (const L of loaded) { L.mesh.material = L.pickMaterial; L.mesh.visible = L.faceOnly || (L.visible && L.opacity >= 0.5); }
-  const extras = [floor, tcHelper];
+  const extras = [floor, tcHelper, benchProps?.g].filter(Boolean);
   const vis = extras.map((o) => o.visible);
   extras.forEach((o) => { o.visible = false; });
   updateClipWorld();
@@ -1518,6 +1521,10 @@ const POSES = {
   pushupLow: sym(sym(sym({ pelvis: [84.8, 0, 0], neck: [-18, 0, 0] }, 'upperarm', 13.5, 11.25, 13.9), 'forearm', -111, 0, 0), 'foot', 30, 0, 0),
   reach: sym(sym(sym({ lumbar: [-5, 0, 0], thorax: [-8, 0, 0], neck: [-15, 0, 0] }, 'upperarm', -168, 0, 8), 'forearm', -4, 0, 0), 'foot', 28, 0, 0),
   sit: sym(sym(sym(sym({ pelvis: [-4, 0, 0] }, 'thigh', -88, 0, 5), 'shank', 90, 0, 0), 'upperarm', -18, 0, 4), 'forearm', -62, 0, 0),
+  // bench press: on the back, feet flat on the floor, the bar at arm's length and then at the chest. The hands are pinned
+  // (REPS), so the bar travels a straight line between the two and the elbows follow by the two-bone IK.
+  bench: sym(sym(sym({ pelvis: [-90, 0, 0] }, 'thigh', -5, 0, 18), 'shank', 95, 0, 0), 'upperarm', -90, 0, 8),
+  benchLow: sym(sym(sym(sym({ pelvis: [-90, 0, 0] }, 'thigh', -5, 0, 18), 'shank', 95, 0, 0), 'upperarm', 20, 0, 65), 'forearm', -95, 0, 0),
 };
 let poseTween = null;
 const quatsOf = (name) => bones.map((b, i) => {
@@ -1568,7 +1575,8 @@ function solveLimb(end, target, endQ) {  // endQ: the world rotation the hand or
 // ---------- reps: start pose -> this pose -> back, looping, with the stretch colours live ----------
 // feet are always pinned; the third entry adds hands that stay planted too
 const REPS = { squat: ['stand', 'squat'], deadlift: ['stand', 'deadlift'], lunge: ['lungeTop', 'lunge'],
-  pushup: ['pushup', 'pushupLow', ['hand_l', 'hand_r']], reach: ['stand', 'reach'], sit: ['sit', 'stand'], tpose: ['stand', 'tpose'] };
+  pushup: ['pushup', 'pushupLow', ['hand_l', 'hand_r']], reach: ['stand', 'reach'], sit: ['sit', 'stand'], tpose: ['stand', 'tpose'],
+  bench: ['bench', 'benchLow', ['hand_l', 'hand_r']] };
 const REP_T = { down: 1.3, hold: 0.35, up: 1.3, rest: 0.45 };
 let rep = null, lastPreset = 'stand', poseEdited = false;
 function repStart() {
@@ -1633,6 +1641,51 @@ function stepRep(dt) {
   poseChanged();
 }
 $('#rep').addEventListener('click', () => toggleRep());
+
+// ---------- props: a plain bench and bar for the bench press, drawn only while the body lies in that pose ----------
+let benchProps = null;
+const propV = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+function buildBenchProps() {
+  const steel = new THREE.MeshStandardMaterial({ color: '#9aa3a7', roughness: 0.45, metalness: 0.6 });
+  const dark = new THREE.MeshStandardMaterial({ color: '#2f383c', roughness: 0.85, metalness: 0 });
+  const g = new THREE.Group(), bench = new THREE.Group(), bar = new THREE.Group();
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.06, 1), dark);
+  const legs = [-0.4, 0.4].map((z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1, 0.05), steel); m.position.z = z; bench.add(m); return m; });
+  bench.add(pad);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.7, 16), steel);
+  rod.rotation.z = Math.PI / 2;
+  bar.add(rod);
+  for (const x of [-0.72, 0.72]) { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.04, 32), dark); pl.rotation.z = Math.PI / 2; pl.position.x = x; bar.add(pl); }
+  g.add(bench, bar);
+  g.visible = false;
+  scene.add(g);
+  return { g, bench, bar, pad, legs };
+}
+function syncProps() {  // from draw(), after the skin matrices are current
+  const want = lastPreset === 'bench' && !poseEdited && state.mode !== 'walk';
+  if (!want && !benchProps?.g.visible) return;
+  const [pel, head, hl, hr, el, er] = propV;
+  if (want) {
+    bones[segIndex.pelvis].getWorldPosition(pel); bones[segIndex.head].getWorldPosition(head);
+  }
+  const lying = want && Math.abs(head.y - pel.y) < 0.12 && pel.y > 0.2;  // not while the body is still tipping back from standing
+  if (!lying) { if (benchProps) benchProps.g.visible = false; return; }
+  if (!benchProps) benchProps = buildBenchProps();
+  const { g, bench, bar, pad, legs } = benchProps;
+  g.visible = true;
+  // the bench runs under the back, from past the hips to past the head; its top sits just under the back
+  const top = pel.y - 0.115, len = Math.hypot(head.x - pel.x, head.z - pel.z) + 0.42;
+  bench.position.set((pel.x + head.x) / 2, 0, (pel.z + head.z) / 2);
+  bench.rotation.y = Math.atan2(head.x - pel.x, head.z - pel.z);
+  pad.position.y = top - 0.03; pad.scale.z = len;
+  legs.forEach((m, i) => { m.scale.y = top - 0.06; m.position.y = (top - 0.06) / 2; m.position.z = (i ? 1 : -1) * (len / 2 - 0.08); });
+  // the bar lies across the palms: through both hands, a palm's width past the wrists along the forearms
+  bones[segIndex.hand_l].getWorldPosition(hl); bones[segIndex.hand_r].getWorldPosition(hr);
+  bones[segIndex.forearm_l].getWorldPosition(el); bones[segIndex.forearm_r].getWorldPosition(er);
+  const out = el.subVectors(hl, el).normalize().add(er.subVectors(hr, er).normalize()).normalize();
+  bar.position.addVectors(hl, hr).multiplyScalar(0.5).addScaledVector(out, 0.075);
+  bar.quaternion.setFromUnitVectors(er.set(1, 0, 0), pel.subVectors(hl, hr).normalize());
+}
 
 // ---------- saved poses: kept in this browser, shown in the dock ----------
 let myPoses = [];
@@ -2202,8 +2255,8 @@ const EX_ALIAS = { quadriceps: 'quads legs', hamstrings: 'hams legs', glutes: 'b
   'middle back': 'rhomboids upper back', lats: 'back', abductors: 'outer thigh', adductors: 'inner thigh groin' };
 const EX_DEEP = new Set(['lower back']);  // main groups that sit under other muscles: "Main only" starts on
 const EX_BACK = new Set(['traps', 'triceps', 'lats', 'middle back', 'lower back', 'glutes', 'hamstrings', 'calves']);  // seen best from behind
-const REP_VIEW = { squat: 'left', deadlift: 'left', lunge: 'left', pushup: 'left', tpose: 'front' };  // the side that shows the movement
-const EX_REP_NAME = { squat: 'squat', deadlift: 'deadlift', lunge: 'split squat', pushup: 'push-up', tpose: 'lateral raise' };
+const REP_VIEW = { squat: 'left', deadlift: 'left', lunge: 'left', pushup: 'left', tpose: 'front', bench: 'left' };  // the side that shows the movement
+const EX_REP_NAME = { squat: 'squat', deadlift: 'deadlift', lunge: 'split squat', pushup: 'push-up', tpose: 'lateral raise', bench: 'bench press' };
 const EX_PAGE = 60;
 let exData = null, exPromise = null, exAll = [], exShown = [], exLimit = EX_PAGE, exCurrent = null, exGroupParts = null, exColorBefore = 'natural';
 function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -2513,7 +2566,11 @@ canvas.addEventListener('pointerleave', () => { setHover(null); $('#tip').hidden
 const WALK_KEYS = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift']);
 addEventListener('keydown', (e) => {
   if (e.target.matches && e.target.matches('input[type="search"], input[type="text"]')) return;
-  if (quiz.active || quiz.result) { if (e.key === 'Escape') stopQuiz(); return; }  // quiz: no shortcuts that name or move things
+  if (quiz.active || quiz.result) {  // quiz: no shortcuts that name or move things; 1 to 9 press a choice
+    if (e.key === 'Escape') stopQuiz();
+    else if (/^[1-9]$/.test(e.key) && !$('#quizChoices').hidden) { const b = $('#quizChoices').querySelectorAll('button')[+e.key - 1]; if (b && !b.disabled) b.click(); }
+    return;
+  }
   const k = e.key.toLowerCase();
   if (state.mode === 'walk' && WALK_KEYS.has(k)) { gait.keys.add(k); if (k !== 'shift') { gait.wander = false; $('#wander').setAttribute('aria-pressed', 'false'); } e.preventDefault(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -2629,6 +2686,7 @@ function draw() {
   if (Math.abs(near - camera.near) > near * 0.2) { camera.near = near; camera.updateProjectionMatrix(); }
   updateSkinMatrices();
   updateClipWorld();
+  syncProps();
   const pel = new THREE.Vector3(); bones[0].getWorldPosition(pel);
   const lf = new THREE.Vector3(), rf = new THREE.Vector3();
   worldOf(footPts[1], lf); worldOf(footPts[4], rf);
@@ -2918,6 +2976,7 @@ addEventListener('resize', layoutTour);
 // "muscle" ("Hip bone" stays "Hip bone"). tools/check_quiz.py fails the build when an item matches no part. A plain-word `ask`
 // ("thigh bone") needs a `src` beside it; without one, use the atlas name.
 const QUIZ_SETS = [
+  // ---------- Skeleton ----------
   { id: 'major-bones', title: 'Major bones', group: 'Skeleton', layers: ['bones'], view: 'front', items: [
     { n: 'Femur' }, { n: 'Tibia' }, { n: 'Fibula' }, { n: 'Patella' }, { n: 'Hip bone' }, { n: 'Sacrum' }, { n: 'Humerus' },
     { n: 'Radius' }, { n: 'Ulna' }, { n: 'Clavicle' }, { n: 'Scapula' }, { n: 'Mandible' }, { n: 'Frontal bone' },
@@ -2928,13 +2987,140 @@ const QUIZ_SETS = [
     { n: 'Frontal bone' }, { n: 'Parietal bone' }, { n: 'Occipital bone' }, { n: 'Temporal bone' }, { n: 'Sphenoid bone' },
     { n: 'Zygomatic bone' }, { n: 'Maxilla' }, { n: 'Mandible' }, { n: 'Nasal bone' },
   ] },
+  { id: 'spine-ribs', title: 'Spine and rib cage', group: 'Skeleton', layers: ['bones'], view: 'front', items: [
+    { n: 'Atlas (C1)' }, { n: 'Axis (C2)' }, { n: 'Vertebra C7' }, { n: 'Vertebra T1' }, { n: 'Vertebra T12' }, { n: 'Vertebra L1' },
+    { n: 'Vertebra L3' }, { n: 'Vertebra L5' }, { n: 'Sacrum' }, { n: 'Coccyx' }, { n: 'First rib' }, { n: 'Seventh rib' },
+    { n: 'Twelfth rib' }, { n: 'Manubrium of sternum' }, { n: 'Body of sternum' }, { n: 'Xiphoid process' },
+  ] },
+  { id: 'arm-hand', title: 'Arm and hand', group: 'Skeleton', layers: ['bones'], view: 'front', items: [
+    { n: 'Clavicle' }, { n: 'Scapula' }, { n: 'Humerus' }, { n: 'Radius' }, { n: 'Ulna' }, { n: 'Scaphoid bone' }, { n: 'Lunate bone' },
+    { n: 'Triquetrum bone' }, { n: 'Pisiform bone' }, { n: 'Trapezium bone' }, { n: 'Trapezoid bone' }, { n: 'Capitate bone' },
+    { n: 'Hamate bone' }, { n: 'First metacarpal bone' }, { n: 'Third metacarpal bone' }, { n: 'Fifth metacarpal bone' },
+  ] },
+  { id: 'leg-foot', title: 'Leg and foot', group: 'Skeleton', layers: ['bones'], view: 'front', items: [
+    { n: 'Hip bone' }, { n: 'Femur' }, { n: 'Patella' }, { n: 'Tibia' }, { n: 'Fibula' }, { n: 'Talus' }, { n: 'Calcaneus' },
+    { n: 'Navicular bone' }, { n: 'Cuboid bone' }, { n: 'Medial cuneiform bone' }, { n: 'Intermediate cuneiform bone' },
+    { n: 'Lateral cuneiform bone' }, { n: 'First metatarsal bone' }, { n: 'Fifth metatarsal bone' },
+  ] },
+  { id: 'every-bone', title: 'Every bone', group: 'Skeleton', layers: ['bones'], view: 'front', items: 'Atlas (C1)|Axis (C2)|Body of sternum|Calcaneus|Capitate bone|Clavicle|Coccyx|Cuboid bone|Distal phalanx of fifth finger of foot|Distal phalanx of fifth finger of hand|Distal phalanx of first finger of foot|Distal phalanx of first finger of hand|Distal phalanx of fourth finger of foot|Distal phalanx of fourth finger of hand|Distal phalanx of second finger of foot|Distal phalanx of second finger of hand|Distal phalanx of third finger of foot|Distal phalanx of third finger of hand|Eighth rib|Eleventh rib|Femur|Fibula|Fifth metacarpal bone|Fifth metatarsal bone|Fifth rib|First metacarpal bone|First metatarsal bone|First rib|Fourth metacarpal bone|Fourth metatarsal bone|Fourth rib|Frontal bone|Hamate bone|Hip bone|Humerus|Hyoid bone|Intermediate cuneiform bone|Lacrimal bone|Lateral cuneiform bone|Lunate bone|Mandible|Manubrium of sternum|Maxilla|Medial cuneiform bone|Middle phalanx of fifth finger of foot|Middle phalanx of fifth finger of hand|Middle phalanx of fourth finger of foot|Middle phalanx of fourth finger of hand|Middle phalanx of second finger of foot|Middle phalanx of second finger of hand|Middle phalanx of third finger of foot|Middle phalanx of third finger of hand|Nasal bone|Navicular bone|Ninth rib|Occipital bone|Palatine bone|Parietal bone|Patella|Pisiform bone|Proximal phalanx of fifth finger of foot|Proximal phalanx of fifth finger of hand|Proximal phalanx of first finger of foot|Proximal phalanx of first finger of hand|Proximal phalanx of fourth finger of foot|Proximal phalanx of fourth finger of hand|Proximal phalanx of second finger of foot|Proximal phalanx of second finger of hand|Proximal phalanx of third finger of foot|Proximal phalanx of third finger of hand|Radius|Sacrum|Scaphoid bone|Scapula|Second metacarpal bone|Second metatarsal bone|Second rib|Sesamoid bones of foot|Seventh rib|Sixth rib|Sphenoid bone|Talus|Temporal bone|Tenth rib|Third metacarpal bone|Third metatarsal bone|Third rib|Tibia|Trapezium bone|Trapezoid bone|Triquetrum bone|Twelfth rib|Ulna|Vertebra C3|Vertebra C4|Vertebra C5|Vertebra C6|Vertebra C7|Vertebra L1|Vertebra L2|Vertebra L3|Vertebra L4|Vertebra L5|Vertebra T1|Vertebra T10|Vertebra T11|Vertebra T12|Vertebra T2|Vertebra T3|Vertebra T4|Vertebra T5|Vertebra T6|Vertebra T7|Vertebra T8|Vertebra T9|Vomer|Xiphoid process|Zygomatic bone'.split('|').map((n) => ({ n })) },
+
+  // ---------- Muscles ----------
   { id: 'major-muscles', title: 'Major muscles', group: 'Muscles', layers: ['bones', 'muscles'], view: 'front', items: [
     { ask: 'Deltoid', rx: 'deltoid muscle$' }, { ask: 'Biceps brachii', rx: 'biceps brachii$' },
     { ask: 'Triceps brachii', rx: 'triceps brachii$' }, { ask: 'Pectoralis major', rx: 'pectoralis major muscle$' },
-    { n: 'Latissimus dorsi muscle' }, { ask: 'Trapezius', rx: 'trapezius muscle$' }, { n: 'Rectus abdominis muscle' },
+    { n: 'Latissimus dorsi muscle' }, { ask: 'Trapezius', rx: 'trapezius muscle$' }, { n: 'External abdominal oblique muscle' },
     { n: 'Gluteus maximus muscle' }, { n: 'Rectus femoris muscle' }, { ask: 'Biceps femoris', rx: 'biceps femoris$' },
     { ask: 'Gastrocnemius', rx: 'gastrocnemius$' }, { n: 'Tibialis anterior muscle' }, { n: 'Sternocleidomastoid muscle' },
     { n: 'Sartorius muscle' },
+  ] },
+  { id: 'shoulder-arm', title: 'Shoulder and arm', group: 'Muscles', layers: ['bones', 'muscles'], view: 'front', items: [
+    { ask: 'Deltoid', rx: 'deltoid muscle$' }, { ask: 'Biceps brachii', rx: 'biceps brachii$' }, { ask: 'Triceps brachii', rx: 'triceps brachii$' },
+    { n: 'Brachialis muscle' }, { n: 'Brachioradialis muscle' }, { ask: 'Pronator teres', rx: 'pronator teres$' }, { n: 'Flexor carpi radialis' },
+    { n: 'Palmaris longus muscle' }, { ask: 'Flexor carpi ulnaris', rx: 'flexor carpi ulnaris$' }, { n: 'Extensor carpi radialis longus' },
+    { n: 'Extensor digitorum' }, { ask: 'Extensor carpi ulnaris', rx: 'extensor carpi ulnaris$' }, { n: 'Anconeus muscle' },
+    { n: 'Infraspinatus muscle' }, { n: 'Teres major muscle' }, { n: 'Teres minor muscle' },
+  ] },
+  { id: 'chest-abdomen', title: 'Chest and abdomen', group: 'Muscles', layers: ['bones', 'muscles'], view: 'front', items: [
+    { ask: 'Pectoralis major', rx: 'pectoralis major muscle$' }, { n: 'Serratus anterior muscle' },     { n: 'External abdominal oblique muscle' }, { n: 'Sternocleidomastoid muscle' }, { n: 'Latissimus dorsi muscle' },
+    { ask: 'Deltoid', rx: 'deltoid muscle$' }, { ask: 'Trapezius', rx: 'trapezius muscle$' }, { n: 'Platysma' },     { n: 'External intercostal muscles' },
+  ] },
+  { id: 'back', title: 'Back', group: 'Muscles', layers: ['bones', 'muscles'], view: 'back', items: [
+    { ask: 'Trapezius', rx: 'trapezius muscle$' }, { n: 'Latissimus dorsi muscle' },     { n: 'Levator scapulae' }, { n: 'Infraspinatus muscle' }, { n: 'Teres major muscle' }, { n: 'Teres minor muscle' },
+        { n: 'Gluteus medius muscle' }, { n: 'Gluteus maximus muscle' },
+    { n: 'External abdominal oblique muscle' },
+  ] },
+  { id: 'hip-thigh', title: 'Hip and thigh', group: 'Muscles', layers: ['bones', 'muscles'], view: 'front', items: [
+    { n: 'Gluteus maximus muscle' }, { n: 'Gluteus medius muscle' }, { n: 'Tensor fasciae latae' }, { n: 'Sartorius muscle' },
+    { n: 'Rectus femoris muscle' }, { n: 'Vastus lateralis muscle' }, { n: 'Vastus medialis muscle' }, { n: 'Adductor longus' },
+    { n: 'Adductor magnus' }, { n: 'Gracilis muscle' }, { n: 'Pectineus muscle' }, { ask: 'Biceps femoris', rx: 'biceps femoris$' },
+    { n: 'Semitendinosus muscle' }, { n: 'Semimembranosus muscle' }, { n: 'Iliacus muscle' },   ] },
+  { id: 'lower-leg', title: 'Lower leg', group: 'Muscles', layers: ['bones', 'muscles'], view: 'front', items: [
+    { ask: 'Gastrocnemius', rx: 'gastrocnemius$' }, { n: 'Soleus muscle' }, { n: 'Tibialis anterior muscle' }, { n: 'Fibularis longus muscle' },
+    { n: 'Fibularis brevis muscle' }, { n: 'Extensor digitorum longus' }, { n: 'Extensor hallucis longus' }, { n: 'Flexor digitorum longus' },
+    { n: 'Flexor hallucis longus' },   ] },
+  { id: 'rotator-cuff', title: 'Rotator cuff', group: 'Muscles', layers: ['bones', 'muscles'], view: 'back',
+    only: '^(Supraspinatus|Infraspinatus|Teres minor|Subscapularis) muscle$', items: [
+      { n: 'Supraspinatus muscle' }, { n: 'Infraspinatus muscle' }, { n: 'Teres minor muscle' }, { n: 'Subscapularis muscle' },
+    ] },
+  { id: 'core', title: 'Core', group: 'Muscles', layers: ['bones', 'muscles'], view: 'front',
+    only: '^(Rectus abdominis muscle|Transversus abdominis muscle|Quadratus lumborum muscle|Iliocostalis lumborum muscle|Longissimus thoracis muscle|Diaphragm|Iliacus muscle)$', items: [
+      { n: 'Rectus abdominis muscle' }, { n: 'Transversus abdominis muscle' }, { n: 'Quadratus lumborum muscle' },
+      { n: 'Iliocostalis lumborum muscle' }, { n: 'Longissimus thoracis muscle' }, { n: 'Diaphragm' }, { n: 'Iliacus muscle' },
+    ] },
+  { id: 'deep-back', title: 'Deep back and neck', group: 'Muscles', layers: ['bones', 'muscles'], view: 'back',
+    only: '^(Rhomboid major muscle|Rhomboid minor muscle|Levator scapulae|Splenius capitis muscle|Splenius colli muscle|Iliocostalis lumborum muscle|Iliocostalis thoracis muscle|Longissimus thoracis muscle|Spinalis thoracis muscle|Quadratus lumborum muscle|Serratus posterior superior muscle|Serratus posterior inferior muscle|Supraspinatus muscle)$', items: [
+      { n: 'Rhomboid major muscle' }, { n: 'Rhomboid minor muscle' }, { n: 'Levator scapulae' }, { n: 'Splenius capitis muscle' },
+      { n: 'Splenius colli muscle' }, { n: 'Iliocostalis lumborum muscle' }, { n: 'Iliocostalis thoracis muscle' },
+      { n: 'Longissimus thoracis muscle' }, { n: 'Spinalis thoracis muscle' }, { n: 'Quadratus lumborum muscle' },
+      { n: 'Serratus posterior superior muscle' }, { n: 'Serratus posterior inferior muscle' }, { n: 'Supraspinatus muscle' },
+    ] },
+
+  // ---------- Organs and systems ----------
+  { id: 'heart-vessels', title: 'Heart and vessels', group: 'Organs and systems', layers: ['vessels'], view: 'front',
+    only: '^(Left ventricle|Right ventricle|Left atrium|Right atrium|Ascending aorta|Aortic arch|Thoracic aorta|Abdominal aorta|Pulmonary trunk|Superior vena cava|Inferior vena cava \\(.*\\)|(Left|Right) common carotid artery|(Left|Right) subclavian artery|Internal jugular vein|Brachial artery|Radial artery|Common iliac artery|Femoral artery|Femoral vein|Popliteal artery|Great saphenous vein)$', items: [
+      { n: 'Left ventricle' }, { n: 'Right ventricle' }, { n: 'Left atrium' }, { n: 'Right atrium' }, { n: 'Ascending aorta' }, { n: 'Aortic arch' },
+      { n: 'Thoracic aorta' }, { n: 'Abdominal aorta' }, { n: 'Pulmonary trunk' }, { n: 'Superior vena cava' },
+      { ask: 'Inferior vena cava', rx: '^Inferior vena cava \\(' }, { ask: 'Common carotid artery', rx: 'common carotid artery$' },
+      { ask: 'Subclavian artery', rx: 'subclavian artery$' }, { n: 'Internal jugular vein' }, { n: 'Brachial artery' }, { n: 'Radial artery' },
+      { n: 'Common iliac artery' }, { n: 'Femoral artery' }, { n: 'Femoral vein' }, { n: 'Popliteal artery' }, { n: 'Great saphenous vein' },
+    ] },
+  { id: 'lungs-airways', title: 'Lungs and airways', group: 'Organs and systems', layers: ['organs'], view: 'front',
+    only: '^(Trachea|Right main bronchus|Left main bronchus|(Superior|Middle|Inferior) lobe of (right|left) lung|Epiglottis|Nasopharynx|Oropharynx|Laryngopharynx)$', items: [
+      { n: 'Trachea' }, { n: 'Right main bronchus' }, { n: 'Left main bronchus' }, { n: 'Superior lobe of right lung' },
+      { n: 'Middle lobe of right lung' }, { n: 'Inferior lobe of right lung' }, { n: 'Superior lobe of left lung' },
+      { n: 'Inferior lobe of left lung' }, { n: 'Epiglottis' }, { n: 'Nasopharynx' }, { n: 'Oropharynx' }, { n: 'Laryngopharynx' },
+    ] },
+  { id: 'digestive', title: 'Digestive organs', group: 'Organs and systems', layers: ['organs'], view: 'front',
+    only: '^(Tongue|Parotid gland|Submandibular gland|Oesophagus|Stomach|Liver|Gallbladder|Pancreas|Duodenum|Jejunum|Ascending colon|Transverse colon|Descending colon|Sigmoid colon|Vermiform appendix)$', items: [
+      { n: 'Tongue' }, { n: 'Parotid gland' }, { n: 'Submandibular gland' }, { n: 'Oesophagus' }, { n: 'Stomach' }, { n: 'Liver' },
+      { n: 'Gallbladder' }, { n: 'Pancreas' }, { n: 'Jejunum' }, { n: 'Ascending colon' }, { n: 'Transverse colon' },
+      { n: 'Descending colon' }, { n: 'Sigmoid colon' }, { n: 'Vermiform appendix' },
+    ] },
+  { id: 'kidneys-glands', title: 'Kidneys, bladder and glands', group: 'Organs and systems', layers: ['organs'], view: 'front',
+    only: '^(Kidney|Ureter|Urinary bladder|Suprarenal gland|Thyroid gland|Pancreas|Pineal gland|Parotid gland|Submandibular gland|Sublingual gland)$', items: [
+      { n: 'Kidney' }, { n: 'Ureter' }, { n: 'Urinary bladder' }, { n: 'Suprarenal gland' }, { n: 'Thyroid gland' }, { n: 'Pancreas' },
+      { n: 'Pineal gland' }, { n: 'Parotid gland' }, { n: 'Submandibular gland' }, { n: 'Sublingual gland' },
+    ] },
+  { id: 'major-nerves', title: 'Major nerves', group: 'Organs and systems', layers: ['bones', 'nerves'], view: 'back',
+    only: '^(Sciatic nerve|Femoral nerve|Tibial nerve|Common fibular nerve|Obturator nerve|Median nerve|Ulnar nerve|Radial nerve|Axillary nerve|Musculocutaneous nerve|Facial nerve \\(VII\\))$', items: [
+      { n: 'Sciatic nerve' }, { n: 'Femoral nerve' }, { n: 'Tibial nerve' }, { n: 'Common fibular nerve' }, { n: 'Obturator nerve' },
+      { n: 'Median nerve' }, { n: 'Ulnar nerve' }, { n: 'Radial nerve' }, { n: 'Axillary nerve' }, { n: 'Musculocutaneous nerve' },
+      { n: 'Facial nerve (VII)' },
+    ] },
+
+  // ---------- By program: the same parts the lesson packs name ----------
+  { id: 'psw-bones', title: 'PSW: bones, falls and fractures', group: 'By program', layers: ['bones'], view: 'front', items: [
+    { n: 'Femur' }, { n: 'Hip bone' }, { n: 'Sacrum' }, { n: 'Vertebra L3' }, { n: 'Radius' }, { n: 'Ulna' }, { n: 'Calcaneus' },
+    { n: 'Humerus' }, { n: 'Clavicle' }, { n: 'Patella' }, { n: 'Tibia' }, { n: 'Coccyx' },
+  ] },
+  { id: 'psw-organs', title: 'PSW: heart, lungs and digestion', group: 'By program', layers: ['organs', 'vessels'], view: 'front',
+    only: '^(Left ventricle|Right ventricle|Left atrium|Right atrium|Ascending aorta|Aortic arch|Trachea|(Superior|Middle|Inferior) lobe of right lung|Oesophagus|Stomach|Duodenum|Jejunum|Ascending colon|Transverse colon|Descending colon|Sigmoid colon|Liver|Kidney|Ureter|Urinary bladder)$', items: [
+      { n: 'Left ventricle' }, { n: 'Right ventricle' }, { n: 'Ascending aorta' }, { n: 'Trachea' }, { n: 'Superior lobe of right lung' },
+      { n: 'Middle lobe of right lung' }, { n: 'Oesophagus' }, { n: 'Stomach' }, { n: 'Jejunum' }, { n: 'Ascending colon' },
+      { n: 'Transverse colon' }, { n: 'Descending colon' }, { n: 'Sigmoid colon' }, { n: 'Liver' }, { n: 'Kidney' }, { n: 'Ureter' },
+      { n: 'Urinary bladder' },
+    ] },
+  { id: 'fitness-muscle-id', title: 'Fitness: muscle ID', group: 'By program', layers: ['bones', 'muscles'], view: 'front', items: [
+    { n: 'Rectus femoris muscle' }, { n: 'Vastus lateralis muscle' }, { n: 'Vastus medialis muscle' }, { n: 'Gluteus maximus muscle' },
+    { ask: 'Biceps femoris', rx: 'biceps femoris$' }, { n: 'Semitendinosus muscle' }, { ask: 'Pectoralis major', rx: 'pectoralis major muscle$' },
+    { ask: 'Triceps brachii', rx: 'triceps brachii$' }, { ask: 'Deltoid', rx: 'deltoid muscle$' }, { n: 'Latissimus dorsi muscle' },
+    { n: 'Teres major muscle' }, { ask: 'Biceps brachii', rx: 'biceps brachii$' }, { n: 'Brachioradialis muscle' },
+    { ask: 'Gastrocnemius', rx: 'gastrocnemius$' }, { n: 'Soleus muscle' },   ] },
+  { id: 'massage-back-neck', title: 'Massage therapy: back and neck', group: 'By program', layers: ['bones', 'muscles'], view: 'back', items: [
+    { ask: 'Trapezius', rx: 'trapezius muscle$' }, { n: 'Levator scapulae' }, { n: 'Sternocleidomastoid muscle' },
+    { n: 'Latissimus dorsi muscle' }, { n: 'Infraspinatus muscle' }, { n: 'Teres major muscle' },
+    { n: 'Teres minor muscle' }, { n: 'Gluteus medius muscle' },
+    { n: 'Gluteus maximus muscle' }, { ask: 'Deltoid', rx: 'deltoid muscle$' },
+  ] },
+  { id: 'physio-movers', title: 'Physio assistant: muscles at the big joints', group: 'By program', layers: ['bones', 'muscles'], view: 'front', items: [
+    { ask: 'Deltoid', rx: 'deltoid muscle$' }, { ask: 'Biceps brachii', rx: 'biceps brachii$' }, { ask: 'Triceps brachii', rx: 'triceps brachii$' },
+    { ask: 'Trapezius', rx: 'trapezius muscle$' }, { n: 'Gluteus maximus muscle' }, { n: 'Gluteus medius muscle' }, { n: 'Tensor fasciae latae' },
+    { n: 'Rectus femoris muscle' }, { n: 'Vastus medialis muscle' }, { n: 'Vastus lateralis muscle' }, { ask: 'Biceps femoris', rx: 'biceps femoris$' },
+    { n: 'Semitendinosus muscle' }, { ask: 'Gastrocnemius', rx: 'gastrocnemius$' }, { n: 'Soleus muscle' }, { n: 'Tibialis anterior muscle' },
+  ] },
+  { id: 'psk4u-bones', title: 'Grade 12 kinesiology: the major bones', group: 'By program', layers: ['bones'], view: 'front', items: [
+    { n: 'Femur' }, { n: 'Humerus' }, { n: 'Capitate bone' }, { n: 'Calcaneus' }, { n: 'Body of sternum' }, { n: 'Scapula' }, { n: 'Vertebra L3' },
+    { n: 'Patella' }, { n: 'Radius' }, { n: 'Ulna' }, { n: 'Tibia' }, { n: 'Fibula' },
   ] },
   // a set with `games` belongs to those games only; Build it makes its own pieces from the bones, so it has no items
   { id: 'build-skeleton', title: 'Build the skeleton', group: 'Build the body', layers: ['bones'], view: 'front', games: ['build'], items: [] },
@@ -2945,7 +3131,7 @@ const QUIZ_QUIT = Symbol('quit'), QUIZ_SKIP = Symbol('skip');
 const quizTint = new Map();  // part -> [r, g, b]: writePart paints it over every colour mode
 const quizOff = new Set();   // parts a quiz hides; writePart reads it, and it never touches the visitor's own Hide list
 const quiz = { active: false, token: 0, set: null, game: null, items: [], i: 0, right: 0, firstTry: 0, streak: 0, bestStreak: 0,
-  seed: 0, n: 0, t0: 0, tick: 0, waiter: null, hideNames: false, fast: false, prev: null, pieces: [], extras: [], drag: null, flew: false, result: null };
+  seed: 0, n: 0, t0: 0, tick: 0, all: [], waiter: null, hideNames: false, fast: false, prev: null, pieces: [], extras: [], drag: null, flew: false, result: null };
 function quizRepaint(parts) {
   const touched = new Set();
   for (const p of parts) if (p.layer.loaded) { writePart(p); touched.add(p.layer); }
@@ -2970,16 +3156,56 @@ const QH = {
   shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(QH.rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
   tint(parts, hex) { for (const p of parts) { if (hex) quizTint.set(p, hexRGB(hex)); else quizTint.delete(p); } quizRepaint(parts); },
   hide(parts, on = true) { for (const p of parts) { if (on) quizOff.add(p); else quizOff.delete(p); } quizRepaint(parts); },
-  fly(parts) {
+  // fly in on these parts: from a side of the body ('front', 'back', 'left', 'right'), or from where the camera is now
+  fly(parts, side) {
     quiz.flew = true;  // the engine puts the set's view back before the next question
-    if (parts.length === 1) { focusPart(parts[0]); return; }
+    const f = QH.frame(parts, side);
+    if (f) flyTo(f.t, f.p);
+  },
+  frame(parts, side) {
     updateSkinMatrices();
     const box = new THREE.Box3(), c = new THREE.Vector3();
     for (const p of parts) if (p.center) { c.copy(p.center).applyMatrix4(skinM[segOfPart(p)]); box.expandByPoint(c.clone().addScalar(p.radius * 0.5)).expandByPoint(c.clone().addScalar(-p.radius * 0.5)); }
-    if (box.isEmpty()) return;
-    const t = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
-    const dir = camera.position.clone().sub(controls.target).normalize();
-    flyTo(t, t.clone().addScaledVector(dir, clamp(Math.max(s.x, s.y, s.z) * 2.2 + 0.3, 0.3, 4.5)));
+    if (box.isEmpty()) return null;
+    const t = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3()), { fwd, left } = bodyFrame();
+    const dir = side ? { front: fwd, back: fwd.clone().negate(), left, right: left.clone().negate() }[side].clone().add(new THREE.Vector3(0, 0.08, 0)).normalize()
+      : camera.position.clone().sub(controls.target).normalize();
+    const dist = parts.length === 1 ? clamp(parts[0].radius * 4.2, 0.14, 4.5) : clamp(Math.max(s.x, s.y, s.z) * 2.2 + 0.3, 0.3, 4.5);
+    return { t, p: t.clone().addScaledVector(dir, dist) };
+  },
+  // how much of these parts shows from a side: pick-buffer pixels around the first part, with the camera where fly() would
+  // put it. Nothing is drawn on screen and the camera is put back before the next frame.
+  seen(parts, side) {
+    const f = QH.frame(parts, side), p0 = parts.find((p) => p.center);
+    if (!f || !p0) return 0;
+    const pos = camera.position.clone(), quat = camera.quaternion.clone();
+    camera.position.copy(f.p); camera.lookAt(f.t); camera.updateMatrixWorld();
+    const v = p0.center.clone().applyMatrix4(skinM[segOfPart(p0)]).project(camera), r = canvas.getBoundingClientRect(), want = new Set(parts);
+    const s = pickRender(r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height, 40);
+    let n = 0;
+    for (let o = 0; o < s * s * 4; o += 4) if (want.has(pickedPart(o))) n++;
+    camera.position.copy(pos); camera.quaternion.copy(quat); camera.updateMatrixWorld();
+    return n;
+  },
+  // the side these parts show best from; the set's own view wins when it shows them nearly as well. null: buried on every side
+  // Each look is one whole-body pick render, which is slow without a graphics card, so the set's own view is tried first
+  // and the other three sides only when the part hardly shows from there.
+  bestView(parts, prefer = 'front', counts) {
+    const sides = ['front', 'back', 'left', 'right'];
+    if (!counts) {
+      const first = QH.seen(parts, prefer);
+      if (first >= 400) return prefer;
+      counts = sides.map((sd) => (sd === prefer ? first : QH.seen(parts, sd)));
+    }
+    const top = Math.max(...counts);
+    if (!top) return null;
+    return counts[sides.indexOf(prefer)] >= top * 0.6 ? prefer : sides[counts.indexOf(top)];
+  },
+  // a set with `only` shows just those parts of its layers (bones always stay), so a deep structure is not buried
+  only(set) {
+    if (!set.only) return;
+    const rx = new RegExp(set.only, 'i');
+    QH.hide(set.layers.filter((k) => k !== 'bones').flatMap((k) => layerByKey[k]?.parts || []).filter((p) => !rx.test(p.n)), true);
   },
   // the whole body from one side. On a phone the quiz card sits at the bottom, so the body is lifted clear of it.
   view(name) {
@@ -2993,10 +3219,10 @@ const QH = {
   wait(ms) { return new Promise((r) => setTimeout(r, quiz.fast ? 0 : ms)); },
   // the next click on the stage: a part, null for empty space, QUIZ_SKIP, or QUIZ_QUIT when the quiz ends
   nextPick() { return new Promise((r) => { quiz.waiter = r; }); },
-  // buttons under the prompt: resolves with the index pressed, QUIZ_SKIP or QUIZ_QUIT
-  choices(labels) {
+  // buttons under the prompt: resolves with the index pressed, QUIZ_SKIP or QUIZ_QUIT. `dead` indexes are greyed out
+  choices(labels, dead = []) {
     const row = $('#quizChoices');
-    row.innerHTML = labels.map((l, i) => `<button data-i="${i}">${esc(l)}</button>`).join('');
+    row.innerHTML = labels.map((l, i) => `<button data-i="${i}"${dead.includes(i) ? ' disabled' : ''}><span class="quiz-key" aria-hidden="true">${i + 1}</span> ${esc(l)}</button>`).join('');
     row.hidden = false;
     return new Promise((r) => { quiz.waiter = (v) => { row.hidden = true; row.innerHTML = ''; r(v); }; });
   },
@@ -3137,7 +3363,9 @@ async function startQuiz(setId, gameId = 'find', opts = {}) {
   QH.say(`${set.title}: ${game.title}`, 'Getting the body ready…');
   await QH.stage(set.layers);
   if (token !== quiz.token) return false;
+  QH.only(set);
   const items = game.items ? game.items(QH, set) : QH.shuffle(QH.resolve(set));
+  quiz.all = items;  // every question in the set, before the cut to n: Name it draws its wrong answers from here
   quiz.items = items.slice(0, clamp(opts.n || 10, 1, Math.max(1, items.length)));
   quiz.n = quiz.items.length;
   if (!quiz.n) { await stopQuiz(true); toast('That set has nothing to ask on this link.'); return false; }
@@ -3286,7 +3514,7 @@ QUIZ_GAMES.build = { id: 'build', title: 'Build it', own: true,
 
 // ---- [QUIZ:GAME find] ---- "Find: Femur". Three tries, then the app shows it.
 QUIZ_GAMES.find = { id: 'find', title: 'Find it',
-  async round(H, item) {
+  async round(H, item, q) {
     const ask = `Find: ${item.ask}`;
     H.say(ask, 'Click it on the body.');
     let tries = 0;
@@ -3307,10 +3535,39 @@ QUIZ_GAMES.find = { id: 'find', title: 'Find it',
       await H.wait(450);
       H.tint([hit], null);
     }
-    H.tint(item.parts, '#e0a030'); H.fly(item.parts); H.say(`Here it is: ${item.ask}`, '');
+    H.tint(item.parts, '#e0a030'); H.fly(item.parts, H.bestView(item.parts, q.set.view)); H.say(`Here it is: ${item.ask}`, '');
     await H.wait(1800);
     H.tint(item.parts, null);
     return { ok: false, tries };
+  } };
+
+// ---- [QUIZ:GAME name] ---- A part lights up. Pick its name from four, the wrong ones taken from the same body region first.
+// Two tries. Works by keyboard alone: keys 1 to 4 press the choices.
+QUIZ_GAMES.name = { id: 'name', title: 'Name it',
+  async round(H, item, q) {
+    const region = (it) => H.seg(it.parts[0]).replace(/_[lr]$/, '');
+    const others = q.all.filter((it) => it.ask !== item.ask);
+    const near = H.shuffle(others.filter((it) => region(it) === region(item))), far = H.shuffle(others.filter((it) => region(it) !== region(item)));
+    const labels = H.shuffle([item, ...near, ...far].slice(0, 4)).map((it) => it.ask), right = labels.indexOf(item.ask), dead = [];
+    const ask = 'What is the part lit up?';
+    q.side = H.bestView(item.parts, q.set.view);  // the side the lit part shows best from
+    H.tint(item.parts, '#f0a818'); H.fly(item.parts, q.side);
+    H.say(ask, 'Pick its name. Keys 1 to 4 work too.');
+    let tries = 0, ok = false;
+    while (tries < 2) {
+      const pick = await H.choices(labels, dead);
+      if (pick === QUIZ_QUIT) return { quit: true };
+      if (pick === QUIZ_SKIP) break;
+      tries++;
+      if (pick === right) { ok = true; break; }
+      dead.push(pick);
+      H.say(ask, tries < 2 ? 'Not that one. One more try.' : 'Not that one.');
+    }
+    H.tint(item.parts, ok ? '#2e9e5b' : '#e0a030');
+    H.say(ok ? `Yes. ${item.ask}` : `It is: ${item.ask}`, ok && tries === 1 ? 'First try.' : '');
+    await H.wait(ok ? 900 : 1800);
+    H.tint(item.parts, null);
+    return { ok, tries };
   } };
 // ===================== end QUIZ =====================
 
@@ -3322,10 +3579,22 @@ window.anatomySandbox = {
     start: (set, game = 'find', opts = {}) => startQuiz(set, game, opts),
     stop: () => stopQuiz(true),
     state: () => ({ active: quiz.active, set: quiz.set?.id, game: quiz.game?.id, i: quiz.i, total: quiz.items.length, right: quiz.right, firstTry: quiz.firstTry,
-      seed: quiz.seed, waiting: !!quiz.waiter, ask: quiz.items[quiz.i]?.ask || null, answer: (quiz.items[quiz.i]?.parts || []).map((p) => p.id),
+      seed: quiz.seed, side: quiz.side || null, waiting: !!quiz.waiter, ask: quiz.items[quiz.i]?.ask || null, answer: (quiz.items[quiz.i]?.parts || []).map((p) => p.id),
       order: quiz.items.map((it) => it.ask), result: quiz.result, hidden: quizOff.size, tinted: quizTint.size, pieces: quiz.pieces.length,
       extras: quiz.extras.length, dragging: !!quiz.drag, orbit: controls.enabled,
-      layers: LAYERS.filter((L) => L.visible).map((L) => L.key) }),
+      layers: LAYERS.filter((L) => L.visible).map((L) => L.key),
+      choices: $('#quizChoices').hidden ? null : [...$('#quizChoices').querySelectorAll('button')].map((b) => ({ label: b.lastChild.textContent.trim(), dead: b.disabled })) }),
+    choose(x) {  // 'right', 'wrong' or an index: presses a choice button
+      const it = quiz.items[quiz.i], bs = [...$('#quizChoices').querySelectorAll('button')];
+      if (!it || !quiz.waiter || $('#quizChoices').hidden) return false;
+      const lab = (b) => b.lastChild.textContent.trim();
+      const b = x === 'right' ? bs.find((y) => lab(y) === it.ask) : x === 'wrong' ? bs.find((y) => lab(y) !== it.ask && !y.disabled) : bs[x];
+      if (!b) return false;
+      b.click(); return true;
+    },
+    seen() {  // for the set being played: how much of each question's parts shows from the front, back, left and right
+      return (quiz.all || []).map((it) => { const n = ['front', 'back', 'left', 'right'].map((sd) => QH.seen(it.parts, sd)); return { ask: it.ask, n, best: QH.bestView(it.parts, quiz.set.view, n) }; });
+    },
     answer(x) {  // 'right', 'wrong', 'skip', 'miss' (empty space) or a part id
       const it = quiz.items[quiz.i];
       if (!it || !quiz.waiter) return false;
@@ -3392,7 +3661,9 @@ window.anatomySandbox = {
     return { id: e.id, name: e.name, rep: e.rep, primary: names(e.prim), secondary: names(e.sec) };
   },
   exGroups: () => exData && Object.fromEntries(exData.groups.map((g, i) => [g, [...new Set(exGroups()[i].map((p) => p.n))]])),
-  get rep() { return rep; }, get bones() { return bones; }, get character() { return character; }, camera, controls, gait,
+  get flying() { return !!camTween; },  // a camera move is in flight
+  get rep() { return rep; }, get props() { return benchProps && { visible: benchProps.g.visible, bar: benchProps.bar.position.toArray(), top: benchProps.pad.position.y + 0.03 }; }, playExerciseRep, pickAt, get lastPreset() { return lastPreset; },
+  get bones() { return bones; }, get character() { return character; }, camera, controls, gait,
   layers: () => LAYERS.map((L) => ({ key: L.key, loaded: L.loaded, visible: L.visible, auto: !!L.auto })),
   get tour() { return tour.name ? { name: tour.name, stop: tour.i + 1, of: TOURS[tour.name].stops.length } : null; }, tours: TOURS,
   get selected() { return selected && { id: selected.id, name: selected.n, side: selected.s, layer: selected.l }; },
